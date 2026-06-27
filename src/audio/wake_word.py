@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 
 class WakeWordDetector:
-    def __init__(self, wake_word: str = "jarvis", threshold: float = 0.5):
+    def __init__(self, wake_word: str = "nova", threshold: float = 0.5):
         self.wake_word = wake_word
         self.threshold = threshold
         

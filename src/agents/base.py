@@ -3,8 +3,9 @@ from abc import ABC, abstractmethod
 
 class BaseAgent(ABC):
     """Base class for all agents following the Actor model."""
-    def __init__(self, name: str):
+    def __init__(self, name: str, tts_q: asyncio.Queue = None):
         self.name = name
+        self.tts_q = tts_q
         self.inbox = asyncio.Queue()
         self._task = None
 

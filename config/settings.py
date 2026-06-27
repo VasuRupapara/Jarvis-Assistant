@@ -32,6 +32,9 @@ class Settings:
     vad_threshold: float = field(
         default_factory=lambda: float(os.getenv("VAD_THRESHOLD", "0.5"))
     )
+    wake_word_threshold: float = field(
+        default_factory=lambda: float(os.getenv("WAKE_WORD_THRESHOLD", "0.5"))
+    )
     wake_word: str = field(
         default_factory=lambda: os.getenv("WAKE_WORD", "hey_jarvis")
     )

@@ -5,8 +5,8 @@ from src.agents.base import BaseAgent
 class DesktopAgent(BaseAgent):
     """An agent that interacts with the desktop GUI."""
     
-    def __init__(self, name="DesktopAgent"):
-        super().__init__(name)
+    def __init__(self, name="DesktopAgent", tts_q=None):
+        super().__init__(name, tts_q=tts_q)
 
     async def handle_message(self, message):
         """
@@ -20,6 +20,8 @@ class DesktopAgent(BaseAgent):
         action = message["action"]
         if action == "draw_village":
             print(f"[{self.name}] Drawing village...")
+            if self.tts_q:
+                await self.tts_q.put("I am drawing the village now.")
             self.draw_village()
         else:
             print(f"[{self.name}] Unknown action: {action}")
