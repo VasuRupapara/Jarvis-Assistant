@@ -23,54 +23,40 @@ class WebScraperAgent(BaseAgent):
         print(f"[{self.name}] Searching for: {query}")
         
         try:
-            import urllib.parse
+            from bs4 import BeautifulSoup
             
             headers = {
-                "User-Agent": "JarvisAssistant/1.0 (Local Offline Assistant)"
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
             }
             
-            # 1. Search Wikipedia for the closest article title
-            search_url = f"https://en.wikipedia.org/w/api.php?action=opensearch&search={urllib.parse.quote(query)}&limit=1&format=json"
-            search_resp_raw = requests.get(search_url, headers=headers, timeout=10)
-            search_resp_raw.raise_for_status()
-            search_resp = search_resp_raw.json()
+            # Use DuckDuckGo Lite which has no javascript and is extremely robust to scrape
+            data = {"q": query}
+            search_url = "https://lite.duckduckgo.com/lite/"
+            resp = requests.post(search_url, headers=headers, data=data, timeout=10)
+            resp.raise_for_status()
             
-            if not search_resp[1]:
-                print(f"[{self.name}] No Wikipedia results found for '{query}'.")
+            soup = BeautifulSoup(resp.text, "html.parser")
+            results = []
+            for td in soup.find_all("td", class_="result-snippet"):
+                results.append(td.get_text(strip=True))
+                
+            if not results:
+                print(f"[{self.name}] No web search results found for '{query}'.")
                 if self.tts_q:
                     await self.tts_q.put(f"I couldn't find any information on {query}.")
                 return
                 
-            title = search_resp[1][0]
-            print(f"[{self.name}] Found article: {title}")
+            # Combine top 3 snippets for a better summary
+            extracted_text = " ".join(results[:3])
             
-            # 2. Fetch the introductory summary text
-            summary_url = f"https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=True&explaintext=True&redirects=1&titles={urllib.parse.quote(title)}&format=json"
-            summary_resp_raw = requests.get(summary_url, headers=headers, timeout=10)
-            summary_resp_raw.raise_for_status()
-            summary_resp = summary_resp_raw.json()
-            
-            pages = summary_resp.get("query", {}).get("pages", {})
-            extracted_text = ""
-            for page_id, page_data in pages.items():
-                if "extract" in page_data:
-                    extracted_text = page_data["extract"]
-                    break
-                    
-            if not extracted_text:
-                print(f"[{self.name}] Article was empty.")
-                return
-                
-            # Clean up and limit to a reasonable spoken length (e.g. 300 chars for speech)
-            clean_text = extracted_text.replace('\n', ' ').strip()
-            print(f"[{self.name}] Extracted text snippet:\n{clean_text[:500]}...\n")
+            print(f"[{self.name}] Extracted text snippet:\n{extracted_text[:500]}...\n")
             
             if self.tts_q:
-                # Speak the first sentence or up to 200 characters so Jarvis isn't talking for 5 minutes
-                speak_text = clean_text[:250]
+                # Speak up to 300 characters
+                speak_text = extracted_text[:300]
                 if '.' in speak_text:
                     speak_text = speak_text[:speak_text.rfind('.')+1]
-                await self.tts_q.put(speak_text)
+                await self.tts_q.put(f"Here is what I found on the web: {speak_text}")
             
         except Exception as e:
             print(f"[{self.name}] Error during scraping: {e}")

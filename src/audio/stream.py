@@ -114,7 +114,7 @@ class AudioStream:
             try:
                 self._queue.put_nowait(data)
             except asyncio.QueueFull:
-                logger.warning("Audio queue full — dropping chunk.")
+                logger.debug("Audio queue full — dropping chunk.")
 
     def _callback(
         self,
