@@ -10,3 +10,7 @@ pytest
 pytest-asyncio
 aiohttp
 python-docx
+pyautogui
+beautifulsoup4
+requests
+duckduckgo-search
