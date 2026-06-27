@@ -9,3 +9,4 @@ piper-tts
 pytest
 pytest-asyncio
 aiohttp
+python-docx
