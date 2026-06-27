@@ -1,0 +1,5 @@
+{
+  "whisper": {"model": "base.en", "device": "cpu", "compute_type": "int8"},
+  "piper": {"model_path": "data/models/en_US-lessac-medium.onnx", "use_cuda": false},
+  "openwakeword": {"model": "jarvis", "threshold": 0.5}
+}

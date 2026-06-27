@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+data/models/*
+data/vector_store/*
+data/database/*
+!data/**/.gitkeep
+venv/
+.venv/

@@ -1,0 +1,11 @@
+sounddevice
+numpy
+torch
+torchaudio
+silero-vad
+openwakeword
+faster-whisper
+piper-tts
+pytest
+pytest-asyncio
+aiohttp

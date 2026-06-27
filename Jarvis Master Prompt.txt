@@ -1,0 +1,146 @@
+# Role: Lead AI Systems Architect & Staff Python Engineer
+
+## Objective
+Act as a Lead Software Architect. I am developing "Jarvis", an advanced, OS-level, autonomous AI assistant running **100% locally and completely offline**. Absolutely no external cloud APIs (OpenAI, Google Search, etc.) are permitted. 
+
+Your task is to provide a complete software architecture, system design, and production-ready Python code skeletons for this project. You must think in terms of micro-services, event-driven architecture, and multi-agent concurrency.
+
+## System Constraints & Core Directives
+1. **Zero External APIs:** All inference (LLM, STT, TTS) and research (Web Scraping) must happen locally. 
+2. **Event-Driven Audio:** Full-duplex audio. The system must use Voice Activity Detection (VAD) and ring buffers to listen, process, and speak concurrently without feedback loops.
+3. **Multi-Agent Orchestration:** Use `asyncio` and thread pools. Agents must follow the Actor Model (communicating via message queues) to perform parallel tasks.
+4. **Document Cloning Engine:** Deep file analysis. Jarvis must extract XML/layout schemas from sample PDFs/Word docs, maintain visual hierarchy (fonts, margins, code blocks), and dynamically populate a cloned layout using LLM-generated content.
+5. **Headless Backend:** The core intelligence must be an API-driven central nervous system (e.g., FastAPI backend + SQLite/ChromaDB for memory), allowing decoupled frontends (PC OS controller, Future Mobile App).
+
+---
+
+## Required Output Format for Each Phase
+For every phase below, you MUST provide:
+1. **Directory Structure:** How the files and folders for this module should be organized.
+2. **System Design & Data Flow:** Explain how data moves (e.g., Audio Stream -> VAD -> Wake Word -> STT -> Message Queue).
+3. **Required Python Libraries:** Exact libraries and recommended local ML models (e.g., `faster-whisper`, `piper-tts`, `llama.cpp`).
+4. **Code Implementation:** Abstract Base Classes (ABCs), core execution loops, and critical function signatures with typing. Include error handling.
+5. **Testing & Validation Strategy:** Provide professional automated testing structures (e.g., `pytest`) and specific manual verification steps to ensure the module functions correctly in isolation before integration.
+
+---
+
+## Phase 1: The Ambient Senses (Full-Duplex Audio & Wake Word)
+**Focus:** Continuous, non-blocking audio I/O.
+* **Requirements:**
+    * Implement a ring buffer to capture chunks of audio continuously.
+    * Implement Voice Activity Detection (VAD - e.g., Silero VAD) to prevent processing dead silence.
+    * Integrate a lightweight local Wake Word engine (e.g., Porcupine/OpenWakeWord) tuned to "Jarvis".
+    * Setup async queues separating the `Listening Thread`, `STT Inference Thread`, and `TTS Playback Thread` to achieve full-duplex operation (Jarvis can hear me while he is talking).
+    * **Testing & Validation:** Provide `pytest` logic or manual scripts to independently verify audio capture, VAD silence truncation, and full-duplex queue performance.
+
+## Phase 2: The Offline Cognitive Core (Hugging Face Open-Weight Models)
+**Focus:** Local inference pipeline and semantic routing using downloaded models.
+* **Requirements:**
+    * **The Brain:** Do not train an LLM from scratch. Provide the architecture for connecting Jarvis to high-accuracy, free open-weight models downloaded from Hugging Face, specifically focusing on integrating `Nemotron 3 Ultra` (or other Nemotron family models) alongside alternatives like `Qwen 3.6`, `DeepSeek V4-Flash`, or `Gemma 4`.
+    * **The Engine:** Use `Ollama` or `llama.cpp` to run `.gguf` quantized versions of these models locally. Provide the exact Python API calls required to send prompts to the local Ollama server and receive structured JSON responses.
+    * **The NLU Router:** Explain how the local LLM categorizes the user's intent (e.g., "WebSearch", "DocClone", "SystemControl") and extracts entities (e.g., Topic="Monsoon", Target="Word").
+    * **The Audio Senses:** Detail the local STT wrapper (using `faster-whisper` downloaded from Hugging Face) and local TTS wrapper (using `Piper` TTS) that converts wake-word-triggered audio buffers into text, and streams audio back to the user instantly.
+    * **Testing & Validation:** Detail the testing approach for local inference latency, semantic routing accuracy, and JSON validation for model outputs.
+
+## Phase 3: Document Intelligence & Layout Replication Engine
+**Focus:** XML parsing, layout extraction, and code generation.
+* **Requirements:**
+    * Write the structural parsing logic (using `python-docx` or `PyMuPDF`). Extract styles: Heading levels, font sizes, margins, and code-block shading from a single provided practical assignment file.
+    * Create a Templating Sub-system: Save the extracted layout into a reusable schema.
+    * Create the Assembly Pipeline: The LLM generates the content for remaining practicals, and the assembler iterates through the text, applying the exact saved styles to generate a new cloned `.docx` or PDF file.
+    * **Testing & Validation:** Define a testing framework to verify XML parsing accuracy, validate schema retention, and automatically check generated `.docx`/PDF visual structures against the original.
+
+## Phase 4: Autonomous Web Research, Desktop Automation & Skill Agents
+**Focus:** Multi-agent concurrent execution, deep OS control, and dynamic skill routing.
+* **Requirements:**
+    * **Skill Functionality & Registry:** Design a modular "Skill" system where isolated Python scripts (e.g., SmartHome control, specific macros) can be dynamically registered. The NLU Router (from Phase 2) must map user intents to these skills and execute them as non-blocking background tasks.
+    * **Web Scraper Agent:** Code a local web crawler (`Playwright` or `BeautifulSoup` + `DuckDuckGo` HTML search) to bypass API requirements, scrape raw text from sites, and summarize it for the LLM context window.
+    * **OS Intercepts:** Code system hooks to read incoming OS notifications (Windows Toast/macOS Notifications) and push them to the TTS queue.
+    * **GUI Automation:** Code an agent using `PyAutoGUI` that can calculate screen coordinates. Provide a specific example of an algorithm that takes a basic drawing prompt ("village"), generates simple geometric logic, and physically controls the mouse to draw it in MS Paint.
+    * **Testing & Validation:** Propose robust testing methods for external OS integrations, safe execution of GUI automation (without causing system havoc), and skill registry dynamic loading tests.
+
+## Phase 5: The Headless Architecture & Agent Orchestrator
+**Focus:** State management, memory, and scalability.
+* **Requirements:**
+    * Architect the FastAPI wrapper that houses this entire system. 
+    * Define the `AgentManager` class that spawns sub-agents as background tasks (`asyncio.create_task`).
+    * Implement a Short-Term Memory system (conversation history) and Long-Term Memory (using a local Vector DB like `ChromaDB` or `FAISS`) so Jarvis remembers previous interactions.
+    * **Testing & Validation:** Outline integration tests for the FastAPI wrapper, concurrency stress testing for the AgentManager, and recall accuracy evaluations for the Vector DB memory system.
+
+
+Jarvis-Assistant/
+│
+├── .env                         # Local environment variables (local API ports, paths)
+├── README.md                    # Project documentation & local setup guides
+├── requirements.txt             # Project dependencies (FastAPI, PyTorch, PyAutoGUI, etc.)
+├── setup.py                     # Allows local editable installations (pip install -e .)
+│
+├── config/                      # System-wide configuration profiles
+│   ├── __init__.py
+│   ├── settings.py              # System paths, VRAM allocations, queue thresholds
+│   ├── audio_config.yaml        # Audio sample rates, VAD sensitivity, thresholds
+│   └── model_profiles.json      # GGUF models config (Qwen, DeepSeek, Nemotron)
+│
+├── data/                        # Local data directory (ignored by git except structure)
+│   ├── database/                # SQLite local relational storage (state, metadata)
+│   ├── vector_store/            # Local ChromaDB or FAISS index files
+│   ├── models/                  # Local storage path for offline weights/GGUFs
+│   └── templates/               # Extracted document layout structural schemas (JSON)
+│
+└── src/                         # Core source code root directory
+    ├── __init__.py
+    ├── main.py                  # System initialization and main runtime entrypoint
+    │
+    ├── api/                     # Headless API layer (FastAPI gateway)
+    │   ├── __init__.py
+    │   ├── server.py            # FastAPI app initialization & lifecycle hooks
+    │   ├── middleware.py        # Request filtering and execution interceptors
+    │   ├── routes/              # Client API endpoints
+    │   │   ├── agent.py         # Agent status and manual text routing
+    │   │   ├── audio.py         # Live audio stream ingest endpoints
+    │   │   └── system.py        # Hardware monitoring & dynamic settings
+    │   └── schemas/             # Pydantic validation models
+    │
+    ├── audio/                   # Phase 1: Full-Duplex Audio & Ambient Senses
+    │   ├── __init__.py
+    │   ├── stream.py            # SoundDevice / PyAudio loop using ring buffers
+    │   ├── vad.py               # Local Silero VAD implementation block
+    │   ├── wake_word.py         # openWakeWord listener & trigger module
+    │   ├── stt.py               # faster-whisper wrapper layer
+    │   └── tts.py               # Piper TTS asynchronous wrapper
+    │
+    ├── brain/                   # Phase 2: Local Cognitive Processing Pipeline
+    │   ├── __init__.py
+    │   ├── llm_client.py        # llama.cpp / Ollama high-performance IPC client
+    │   ├── router.py            # Intent classification & Semantic Router
+    │   └── prompts/             # Managed internal system prompts & templates
+    │
+    ├── document/                # Phase 3: Document Intelligence & Cloning Engine
+    │   ├── __init__.py
+    │   ├── parser.py            # XML parser for layout analysis (python-docx/PyMuPDF)
+    │   ├── schema_models.py     # Data structures defining a layout template
+    │   └── assembler.py         # Document builder (ReportLab/python-docx compiler)
+    │
+    ├── agents/                  # Phase 4 & 5: Concurrency & Orchestration Engines
+    │   ├── __init__.py
+    │   ├── base.py              # Abstract Base Class (ABC) defining the Actor model
+    │   ├── orchestrator.py      # AgentManager for thread scheduling & asyncio loops
+    │   └── workers/             # Specialized autonomous Sub-Agent implementations
+    │       ├── scraper.py       # Playwright/BeautifulSoup headless research worker
+    │       ├── desktop.py       # PyAutoGUI control & layout coordinates calculators
+    │       └── OS_hook.py       # Native notification stream listener interceptor
+    │
+    ├── skills/                  # Phase 4 Extension: Modular Plugin System
+    │   ├── __init__.py
+    │   ├── base_skill.py        # Abstract interface for custom plugin modules
+    │   ├── registry.py          # Dynamic skill loading & discovery engine
+    │   └── extensions/          # Custom end-user python tools
+    │       ├── smart_home.py    # Local network device integrations
+    │       └── system_macros.py # Specialized text macros / routine triggers
+    │
+    └── memory/                  # Memory Management Framework
+        ├── __init__.py
+        ├── short_term.py        # Sliding window buffer for sliding conversation contexts
+        └── long_term.py         # Local vector database storage provider interface
+
+**Start by providing a Master System Architecture Diagram (using Mermaid.js syntax) of the entire system, followed by the deep dive into Phase 1.**

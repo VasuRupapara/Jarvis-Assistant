@@ -1,0 +1,13 @@
+audio:
+  sample_rate: 16000
+  chunk_ms: 32
+  channels: 1
+  dtype: float32
+  ring_buffer_seconds: 10
+vad:
+  threshold: 0.5
+  min_speech_duration_ms: 250
+  min_silence_duration_ms: 100
+wake_word:
+  model: jarvis
+  threshold: 0.5
